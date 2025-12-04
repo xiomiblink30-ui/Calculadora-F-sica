@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora MRUV Mejorada</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.5rem;
+    }
+
+    .container {
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      margin: 30px auto;
+      border-radius: 15px;
+      backdrop-filter: blur(8px);
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #00e6a7;
+      border: none;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #resultado {
+      margin-top: 20px;
+      font-size: 1.2rem;
+    }
+
+    canvas {
+      background: #fff;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Movimiento Rectilíneo Uniformemente Variado (MRUV)</h1>
+  </header>
+
+  <div class="container">
+    <p>
+      El <strong>MRUV</strong> es un movimiento con <strong>aceleración constante</strong>.
+      Su ecuación principal de posición es:
+      <br><br>
+      <strong>x(t) = x₀ + v₀·t + ½ a·t²</strong>
+    </p>
+
+    <h2>Ingresa los datos:</h2>
+
+    <label>Posición inicial (m):</label>
+    <input type="number" id="x0" />
+
+    <label>Velocidad inicial (m/s):</label>
+    <input type="number" id="v0" />
+
+    <label>Aceleración (m/s²):</label>
+    <input type="number" id="a" />
+
+    <label>Tiempo total (s):</label>
+    <input type="number" id="t" />
+
+    <button onclick="calcular()">Calcular y generar gráfica</button>
+
+    <div id="resultado"></div>
+    <div id="procedimiento"></div>
+
+    <canvas id="grafica" width="600" height="300"></canvas>
+  </div>
+
+  <script>
+    function calcular() {
+      const x0 = parseFloat(document.getElementById("x0").value);
+      const v0 = parseFloat(document.getElementById("v0").value);
+      const a = parseFloat(document.getElementById("a").value);
+      const t = parseFloat(document.getElementById("t").value);
+
+      if (isNaN(x0) || isNaN(v0) || isNaN(a) || isNaN(t)) {
+        alert("Por favor completa todos los campos.");
+        return;
+      }
+
+      let xFinal = x0 + v0 * t + 0.5 * a * t * t;
+
+      document.getElementById("resultado").innerHTML =
+        `<strong>Posición final:</strong> ${xFinal.toFixed(2)} m`;
+
+      document.getElementById("procedimiento").innerHTML = `
+        <br><strong>Procedimiento:</strong><br>
+        Usamos la ecuación del MRUV:<br>
+        x(t) = x₀ + v₀·t + ½ a·t²<br><br>
+        Sustituimos:<br>
+        x(t) = ${x0} + (${v0})(${t}) + 0.5(${a})(${t}²)<br><br>
+        x(t) = ${xFinal.toFixed(2)} m
+      `;
+
+      dibujarGrafica(x0, v0, a, t, xFinal);
+    }
+
+    function dibujarGrafica(x0, v0, a, t, xFinal) {
+      let canvas = document.getElementById("grafica");
+      let ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // =====================
+      // DIBUJAR CUADRÍCULA
+      // =====================
+      ctx.strokeStyle = "#ddd";
+      ctx.lineWidth = 1;
+
+      // Líneas verticales cada 50 px
+      for (let x = 0; x <= canvas.width; x += 50) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+
+      // Líneas horizontales cada 50 px
+      for (let y = 0; y <= canvas.height; y += 50) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // =====================
+      // TÍTULO
+      // =====================
+      ctx.fillStyle = "black";
+      ctx.font = "16px Arial";
+      ctx.fillText("Gráfica de Posición vs Tiempo (MRUV)", 150, 20);
+
+      // =====================
+      // EJES CON NÚMEROS
+      // =====================
+      ctx.strokeStyle = "black";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, 0);
+      ctx.lineTo(40, canvas.height - 30);
+      ctx.lineTo(canvas.width, canvas.height - 30);
+      ctx.stroke();
+
+      ctx.font = "12px Arial";
+
+      // Numeración eje X
+      for (let i = 0; i <= 10; i++) {
+        let x = 40 + (i / 10) * (canvas.width - 50);
+        let tiempo = (t * i / 10).toFixed(1);
+        ctx.fillText(tiempo, x - 10, canvas.height - 10);
+      }
+
+      // Numeración eje Y
+      for (let i = 0; i <= 10; i++) {
+        let y = canvas.height - 30 - (i / 10) * (canvas.height - 50);
+        let pos = (xFinal * i / 10).toFixed(1);
+        ctx.fillText(pos, 5, y + 4);
+      }
+
+      // =====================
+      // CURVA DEL MRUV
+      // =====================
+      ctx.strokeStyle = "red";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      ctx.moveTo(40, canvas.height - 30);
+
+      for (let tiempo = 0; tiempo <= t; tiempo += t / 200) {
+        let pos = x0 + v0 * tiempo + 0.5 * a * tiempo * tiempo;
+        let px = 40 + (tiempo / t) * (canvas.width - 50);
+        let py = canvas.height - 30 - (pos / xFinal) * (canvas.height - 50);
+        ctx.lineTo(px, py);
+      }
+
+      ctx.stroke();
+    }
+  </script>
+  
+  <!-- ==== NUEVA SECCIÓN MRU ==== -->
+  <div class="container">
+    <h2>Movimiento Circular Uniforme (MRU)</h2>
+    <p>
+      En el <strong>MRU</strong> un objeto se mueve en una trayectoria circular con
+      <strong>velocidad angular constante</strong>. La posición angular del objeto se
+      describe con la ecuación:<br><br>
+      <strong>θ(t) = θ₀ + ω·t</strong>
+    </p>
+
+    <label>Ángulo inicial θ₀ (rad):</label>
+    <input type="number" id="theta0" />
+
+    <label>Velocidad angular ω (rad/s):</label>
+    <input type="number" id="omega" />
+
+    <label>Tiempo total (s):</label>
+    <input type="number" id="t_mcu" />
+
+    <button onclick="calcularMRU()">Calcular y generar gráfica MRU</button>
+
+    <div id="resultado_mcu"></div>
+    <div id="procedimiento_mcu"></div>
+
+    <canvas id="grafica_mcu" width="600" height="300"></canvas>
+  </div>
+
+  <script>
+    function calcularMRU() {
+      const theta0 = parseFloat(document.getElementById("theta0").value);
+      const omega = parseFloat(document.getElementById("omega").value);
+      const t = parseFloat(document.getElementById("t_mcu").value);
+
+      if (isNaN(theta0) || isNaN(omega) || isNaN(t)) {
+        alert("Por favor completa todos los campos del MRU.");
+        return;
+      }
+
+      let thetaFinal = theta0 + omega * t;
+
+      document.getElementById("resultado_mcu").innerHTML =
+        `<strong>Ángulo final:</strong> ${thetaFinal.toFixed(2)} rad`;
+
+      document.getElementById("procedimiento_mcu").innerHTML = `
+        <br><strong>Procedimiento:</strong><br>
+        Usamos la ecuación del MRU:<br>
+        θ(t) = θ₀ + ω·t<br><br>
+        Sustituimos:<br>
+        θ(t) = ${theta0} + (${omega})(${t})<br><br>
+        θ(t) = ${thetaFinal.toFixed(2)} rad
+      `;
+
+      dibujarGraficaMRU(theta0, omega, t, thetaFinal);
+    }
+
+    function dibujarGraficaMRU(theta0, omega, t, thetaFinal) {
+      let canvas = document.getElementById("grafica_mcu");
+      let ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Cuadrícula
+      ctx.strokeStyle = "#ddd";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= canvas.width; x += 50) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y <= canvas.height; y += 50) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // Título
+      ctx.fillStyle = "black";
+      ctx.font = "16px Arial";
+      ctx.fillText("Gráfica de Ángulo vs Tiempo (MRU)", 150, 20);
+
+      // Ejes
+      ctx.strokeStyle = "black";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, 0);
+      ctx.lineTo(40, canvas.height - 30);
+      ctx.lineTo(canvas.width, canvas.height - 30);
+      ctx.stroke();
+
+      ctx.font = "12px Arial";
+
+      // Numeración eje X (tiempo)
+      for (let i = 0; i <= 10; i++) {
+        let x = 40 + (i / 10) * (canvas.width - 50);
+        let tiempo = (t * i / 10).toFixed(1);
+        ctx.fillText(tiempo, x - 10, canvas.height - 10);
+      }
+
+      // Numeración eje Y (ángulo)
+      for (let i = 0; i <= 10; i++) {
+        let y = canvas.height - 30 - (i / 10) * (canvas.height - 50);
+        let ang = (thetaFinal * i / 10).toFixed(1);
+        ctx.fillText(ang, 5, y + 4);
+      }
+
+      // Curva MRU
+      ctx.strokeStyle = "blue";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, canvas.height - 30);
+
+      for (let tiempo = 0; tiempo <= t; tiempo += t / 200) {
+        let theta = theta0 + omega * tiempo;
+        let px = 40 + (tiempo / t) * (canvas.width - 50);
+        let py = canvas.height - 30 - (theta / thetaFinal) * (canvas.height - 50);
+        ctx.lineTo(px, py);
+      }
+
+      ctx.stroke();
+    }
+  </script>
+
+
+  <!-- ==== SECCIÓN: MRUV AVANZADO (resolver incógnitas) ==== -->
+  <div class="container">
+    <h2>MRUV Avanzado — Resolver incógnitas</h2>
+    <p>Introduce los valores que conozcas. Deja en blanco las incógnitas y la calculadora intentará resolverlas usando las ecuaciones del MRUV:</p>
+
+    <label>Posición inicial x₀ (m):</label>
+    <input type="number" id="adv_x0" />
+
+    <label>Velocidad inicial v₀ (m/s):</label>
+    <input type="number" id="adv_v0" />
+
+    <label>Aceleración a (m/s²):</label>
+    <input type="number" id="adv_a" />
+
+    <label>Tiempo t (s):</label>
+    <input type="number" id="adv_t" />
+
+    <label>Posición final x (m):</label>
+    <input type="number" id="adv_x" />
+
+    <label>Velocidad final v (m/s):</label>
+    <input type="number" id="adv_v" />
+
+    <button onclick="resolverMRUVAvanzado()">Resolver MRUV</button>
+
+    <div id="resultado_adv"></div>
+    <div id="procedimiento_adv"></div>
+  </div>
+
+  <!-- ==== SECCIÓN: Tiro Vertical / Caída Libre ==== -->
+  <div class="container">
+    <h2>Tiro Vertical / Caída Libre</h2>
+    <p>Calcula tiempo de vuelo, altura máxima, velocidad final y más. Elige el tipo: Subida o Caída.</p>
+
+    <label>Altura inicial y₀ (m):</label>
+    <input type="number" id="tv_y0" />
+
+    <label>Velocidad inicial v₀ (m/s) (positivo para subir):</label>
+    <input type="number" id="tv_v0" />
+
+    <label>Gravedad g (m/s²):</label>
+    <input type="number" id="tv_g" value="9.81" />
+
+    <label>Tiempo opcional (s):</label>
+    <input type="number" id="tv_t" />
+
+    <button onclick="resolverTiroVertical()">Resolver Tiro Vertical</button>
+
+    <div id="resultado_tv"></div>
+    <div id="procedimiento_tv"></div>
+    <canvas id="grafica_tv" width="600" height="300"></canvas>
+  </div>
+
+  <!-- ==== SECCIÓN: Tiro Parabólico ==== -->
+  <div class="container">
+    <h2>Tiro Parabólico</h2>
+    <label>Velocidad inicial v₀ (m/s):</label>
+    <input type="number" id="tp_v0" />
+
+    <label>Ángulo de lanzamiento (°):</label>
+    <input type="number" id="tp_angle" />
+
+    <label>Altura inicial y₀ (m):</label>
+    <input type="number" id="tp_y0" />
+
+    <label>Gravedad g (m/s²):</label>
+    <input type="number" id="tp_g" value="9.81" />
+
+    <button onclick="resolverTiroParabolico()">Resolver Tiro Parabólico</button>
+
+    <div id="resultado_tp"></div>
+    <div id="procedimiento_tp"></div>
+    <canvas id="grafica_tp" width="600" height="300"></canvas>
+  </div>
+
+  <!-- ==== SECCIÓN: Energía y Dinámica ==== -->
+  <div class="container">
+    <h2>Energía y Dinámica</h2>
+    <label>Masa m (kg):</label>
+    <input type="number" id="ed_m" />
+
+    <label>Velocidad v (m/s):</label>
+    <input type="number" id="ed_v" />
+
+    <label>Fuerza neta F (N):</label>
+    <input type="number" id="ed_F" />
+
+    <label>Desplazamiento d (m):</label>
+    <input type="number" id="ed_d" />
+
+    <label>Ángulo fuerza respecto al desplazamiento (°):</label>
+    <input type="number" id="ed_angle" value="0" />
+
+    <button onclick="resolverEnergiaDinamica()">Calcular Energía / Dinámica</button>
+
+    <div id="resultado_ed"></div>
+    <div id="procedimiento_ed"></div>
+  </div>
+
+  <!-- ==== SECCIÓN: Resolver Problema en texto (parser sencillo) ==== -->
+  <div class="container">
+    <h2>Resolver problema escrito (versión básica)</h2>
+    <p>Pega aquí el enunciado. El parser intentará extraer datos y resolver automáticamente problemas de movimientos sencillos (MRU, MRUV, tiro vertical, tiro parabólico).</p>
+    <label>Enunciado:</label>
+    <textarea id="enunciado" rows="4" style="width:100%"></textarea>
+    <button onclick="resolverEnunciado()">Analizar y resolver</button>
+    <div id="resultado_enunciado"></div>
+    <div id="procedimiento_enunciado"></div>
+  </div>
+
+  <script>
+    // ======= MRUV AVANZADO (resolver incógnitas) =======
+    function resolverMRUVAvanzado() {
+      // leer campos (pueden estar vacíos)
+      const x0 = parseFloatOrNull(document.getElementById('adv_x0').value);
+      const v0 = parseFloatOrNull(document.getElementById('adv_v0').value);
+      const a = parseFloatOrNull(document.getElementById('adv_a').value);
+      const t = parseFloatOrNull(document.getElementById('adv_t').value);
+      const x = parseFloatOrNull(document.getElementById('adv_x').value);
+      const v = parseFloatOrNull(document.getElementById('adv_v').value);
+
+      // Intentar resolver usando ecuaciones estándar
+      // Ecuaciones soportadas:
+      // x = x0 + v0*t + 0.5*a*t^2
+      // v = v0 + a*t
+      // v^2 = v0^2 + 2*a*(x - x0)
+
+      let result = {};
+      let steps = [];
+
+      // Caso: si t y v0 y a conocidos -> x
+      if (isNull(x) && !isNull(x0) && !isNull(v0) && !isNull(a) && !isNull(t)) {
+        result.x = x0 + v0*t + 0.5*a*t*t;
+        steps.push(`Usamos x = x0 + v0·t + 0.5·a·t². Sustituimos y calculamos x = ${result.x.toFixed(3)} m.`);
+      }
+
+      // Caso: si v y v0 y a conocidos -> t (v = v0 + a*t)
+      if (isNull(t) && !isNull(v) && !isNull(v0) && !isNull(a)) {
+        result.t = (v - v0)/a;
+        steps.push(`Usamos v = v0 + a·t. Despejando t = (v - v0)/a = ${result.t.toFixed(3)} s.`);
+      }
+
+      // Caso: si v y v0 y x y x0 conocidos -> a (v^2 = v0^2 + 2a(x - x0))
+      if (isNull(a) && !isNull(v) && !isNull(v0) && !isNull(x) && !isNull(x0)) {
+        result.a = (v*v - v0*v0) / (2*(x - x0));
+        steps.push(`Usamos v² = v0² + 2·a·(x - x0). Despejando a = ${result.a.toFixed(3)} m/s².`);
+      }
+
+      // Caso: t desconocido pero x conocido y v0 y a dados -> resolver cuadrática
+      if (isNull(t) && !isNull(x) && !isNull(x0) && !isNull(v0) && !isNull(a)) {
+        // 0.5*a*t^2 + v0*t + (x0 - x) = 0
+        const A = 0.5*a;
+        const B = v0;
+        const C = x0 - x;
+        const disc = B*B - 4*A*C;
+        if (disc >= 0) {
+          const t1 = (-B + Math.sqrt(disc)) / (2*A);
+          const t2 = (-B - Math.sqrt(disc)) / (2*A);
+          result.t = [t1, t2].filter(val => val >= 0);
+          steps.push(`Resolvimos la cuadrática 0.5·a·t² + v0·t + (x0 - x) = 0. Soluciones t = ${JSON.stringify(result.t.map(v=>Number(v.toFixed(3))))} s.`);
+        } else {
+          steps.push('La ecuación cuadrática no tiene soluciones reales.');
+      }
+
+      // Más casos pueden añadirse; si no se resolvió nada, dar indicación
+      if (Object.keys(result).length === 0) {
+        steps.push('No se pudo resolver con los datos proporcionados. Intenta proporcionar al menos 3 magnitudes relacionadas (por ejemplo: x0, v0 y t; o v0, a y t).');
+      }
+
+      // mostrar resultados
+      document.getElementById('resultado_adv').innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+      document.getElementById('procedimiento_adv').innerHTML = steps.map(s=>`<div>${s}</div>`).join('');
+    }
+
+    // ======= Tiro Vertical =======
+    function resolverTiroVertical() {
+      const y0 = parseFloatOrNull(document.getElementById('tv_y0').value) || 0;
+      const v0 = parseFloatOrNull(document.getElementById('tv_v0').value) || 0;
+      const g = parseFloatOrNull(document.getElementById('tv_g').value) || 9.81;
+      const tInput = parseFloatOrNull(document.getElementById('tv_t').value);
+
+      let result = {};
+      let steps = [];
+
+      // Altura máxima (si v0>0)
+      if (v0 > 0) {
+        const t_subida = v0 / g;
+        const h_max = y0 + v0*t_subida - 0.5*g*t_subida*t_subida;
+        result.t_subida = t_subida;
+        result.altura_max = h_max;
+        steps.push(`Tiempo de subida t = v0/g = ${t_subida.toFixed(3)} s. Altura máxima = ${h_max.toFixed(3)} m.`);
+      }
+
+      // Tiempo hasta impacto si se quiere (resolver para y=0 usando cuadrática)
+      // y(t) = y0 + v0*t - 0.5*g*t^2 = 0
+      const A = -0.5*g;
+      const B = v0;
+      const C = y0;
+      const disc = B*B - 4*A*C; // ojo A negativo
+      if (disc >= 0) {
+        const t1 = (-B + Math.sqrt(disc)) / (2*A);
+        const t2 = (-B - Math.sqrt(disc)) / (2*A);
+        result.t_impacto = [t1, t2].filter(val => val >= 0);
+        steps.push(`Tiempo de impacto (soluciones de la cuadrática): ${JSON.stringify(result.t_impacto.map(v=>Number(v.toFixed(3))))} s.`);
+      } else {
+        steps.push('No hay soluciones reales para impacto con los datos dados.');
+      }
+
+      if (!isNull(tInput)) {
+        const y_t = y0 + v0*tInput - 0.5*g*tInput*tInput;
+        result.y_t = y_t;
+        steps.push(`Posición en t=${tInput}s: y = ${y_t.toFixed(3)} m.`);
+      }
+
+      document.getElementById('resultado_tv').innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+      document.getElementById('procedimiento_tv').innerHTML = steps.map(s=>`<div>${s}</div>`).join('');
+
+      dibujarTiroVertical(y0, v0, g, result);
+    }
+
+      document.getElementById('procedimiento_adv').innerHTML = steps.map(s=>`<div>${s}</div>`).join('');
+    }
+
+    // ======= Tiro Parabólico =======
+    function resolverTiroParabolico() {
+      const v0 = parseFloatOrNull(document.getElementById('tp_v0').value) || 0;
+      const angleDeg = parseFloatOrNull(document.getElementById('tp_angle').value) || 0;
+      const y0 = parseFloatOrNull(document.getElementById('tp_y0').value) || 0;
+      const g = parseFloatOrNull(document.getElementById('tp_g').value) || 9.81;
+
+      const angle = angleDeg * Math.PI/180;
+      const vx0 = v0 * Math.cos(angle);
+      const vy0 = v0 * Math.sin(angle);
+
+      let result = {};
+      let steps = [];
+
+      // Tiempo total de vuelo -> resolver para y(t)=0 (o suelo) usando cuadrática
+      // y(t) = y0 + vy0*t - 0.5*g*t^2
+      const A = -0.5*g;
+      const B = vy0;
+      const C = y0;
+      const disc = B*B - 4*A*C;
+      if (disc >= 0) {
+        const t1 = (-B + Math.sqrt(disc)) / (2*A);
+        const t2 = (-B - Math.sqrt(disc)) / (2*A);
+        const tvals = [t1,t2].filter(v=>v>=0);
+        result.t_total = Math.max(...tvals);
+        steps.push(`Tiempo total de vuelo t = ${result.t_total.toFixed(3)} s.`);
+      } else {
+        steps.push('No hay soluciones reales para el tiempo de vuelo con los datos dados.');
+      }
+
+      // Alcance horizontal
+      if (result.t_total) {
+        result.alcance = vx0 * result.t_total;
+        steps.push(`Alcance horizontal = vx0 * t = ${result.alcance.toFixed(3)} m.`);
+      }
+
+      // Altura máxima
+      if (vy0>0) {
+        const t_subida = vy0/g;
+        result.altura_max = y0 + vy0*t_subida - 0.5*g*t_subida*t_subida;
+        steps.push(`Altura máxima = ${result.altura_max.toFixed(3)} m (t_subida = ${t_subida.toFixed(3)} s).`);
+      }
+
+      document.getElementById('resultado_tp').innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+      document.getElementById('procedimiento_tp').innerHTML = steps.map(s=>`<div>${s}</div>`).join('');
+
+      dibujarTiroParabolico(vx0, vy0, y0, g, result);
+    }
+
+    function dibujarTiroParabolico(vx0, vy0, y0, g, result) {
+      const canvas = document.getElementById('grafica_tp');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      // cuadrícula
+      ctx.strokeStyle='#eee'; ctx.lineWidth=1;
+      for (let x=0;x<=canvas.width;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+      for (let y=0;y<=canvas.height;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+
+      ctx.fillStyle='black'; ctx.font='14px Arial'; ctx.fillText('Tiro Parabólico y(x) (trayectoria)',200,20);
+
+      // ejes
+      ctx.strokeStyle='black'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(40,10); ctx.lineTo(40,canvas.height-30); ctx.lineTo(canvas.width,canvas.height-30); ctx.stroke();
+
+      const tmax = result.t_total || 2;
+      const alcance = result.alcance || vx0*tmax;
+      const ymax = Math.max(result.altura_max || y0, y0);
+
+      ctx.strokeStyle='blue'; ctx.lineWidth=2; ctx.beginPath();
+      for (let ti=0; ti<=tmax; ti += tmax/200) {
+        const x = vx0*ti;
+        const y = y0 + vy0*ti - 0.5*g*ti*ti;
+        const px = 40 + (x/alcance)*(canvas.width-60);
+        const py = canvas.height-30 - (y/ymax)*(canvas.height-60);
+        if (ti===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+
+    // ======= Energía y Dinámica =======
+    function resolverEnergiaDinamica() {
+      const m = parseFloatOrNull(document.getElementById('ed_m').value);
+      const v = parseFloatOrNull(document.getElementById('ed_v').value);
+      const F = parseFloatOrNull(document.getElementById('ed_F').value);
+      const d = parseFloatOrNull(document.getElementById('ed_d').value);
+      const angle = parseFloatOrNull(document.getElementById('ed_angle').value) || 0;
+
+      let result = {};
+      let steps = [];
+
+      if (!isNull(m) && !isNull(v)) {
+        result.energia_cinetica = 0.5*m*v*v;
+        steps.push(`Energía cinética = 0.5·m·v² = ${result.energia_cinetica.toFixed(3)} J.`);
+      }
+
+      if (!isNull(F) && !isNull(d)) {
+        const rad = angle*Math.PI/180;
+        result.trabajo = F * d * Math.cos(rad);
+        steps.push(`Trabajo = F·d·cos(θ) = ${result.trabajo.toFixed(3)} J.`);
+      }
+
+      if (!isNull(F) && !isNull(m)) {
+        result.aceleracion = F / m;
+        steps.push(`Aceleración = F/m = ${result.aceleracion.toFixed(3)} m/s².`);
+      }
+
+      if (Object.keys(result).length === 0) steps.push('Proporciona al menos dos valores (ej: m y v para energía cinética; F y d para trabajo).');
+
+      document.getElementById('resultado_ed').innerHTML = `<pre>${JSON.stringify(result, null, 2)}</pre>`;
+      document.getElementById('procedimiento_ed').innerHTML = steps.map(s=>`<div>${s}</div>`).join('');
+    }
+
+    // ======= Parser básico de enunciados (versión inicial) =======
+    function resolverEnunciado() {
+      const text = document.getElementById('enunciado').value.toLowerCase();
+      let output = '';
+
+      // extraer números y unidades simples
+      const numbers = Array.from(text.matchAll(/(-?\d+\.?\d*)\s*(m\/s\\^2|m\/s|m|s)?/g)).map(m=>({val:parseFloat(m[1]), unit:m[2]||''}));
+
+      // heurísticas simples
+      if (text.includes('acelera') || text.includes('aceleración') || text.includes('mruv')) {
+        output += '<strong>Detectado MRUV:</strong><br>';
+        output += 'Intenta proporcionar: x0, v0, a, t, x, v.\n';
+      }
+
+      if (text.includes('tiro') || text.includes('lanzamiento') || text.includes('parab')) {
+        output += '<strong>Detectado Tiro parabólico / vertical:</strong><br>';
+      }
+
+      output += '<br><strong>Números detectados (heurística):</strong><br>' + JSON.stringify(numbers.slice(0,10));
+
+      document.getElementById('resultado_enunciado').innerHTML = output;
+      document.getElementById('procedimiento_enunciado').innerHTML = '<div>Parser básico: aún en desarrollo. Puedo ampliarlo si quieres que intente resolver enunciados completos automáticamente.</div>';
+    }
+
+    // ======= Helpers =======
+    function parseFloatOrNull(v) { return v === '' || v === null || v === undefined ? null : parseFloat(v); }
+    function isNull(x) { return x === null || x === undefined; }
+  </script>
+
+</body>
+</html>
+
+
